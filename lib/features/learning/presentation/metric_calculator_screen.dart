@@ -72,6 +72,24 @@ class _MetricCalculatorScreenState
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _price.text = '50000';
+                  _eps.text = '5000';
+                  _income.text = '1000';
+                  _equity.text = '8000';
+                  _dividend.text = '1500';
+                  _dividendPrice.text = '50000';
+                });
+              },
+              icon: const Icon(Icons.auto_fix_high_outlined, size: 16),
+              label: Text(korean ? '예시 숫자 넣어보기' : 'Try example numbers'),
+            ),
+          ),
           const SizedBox(height: 14),
           _CalculatorCard(
             title: 'PER',

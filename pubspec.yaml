@@ -1,5 +1,5 @@
 name: strategy_workbench
-description: A new Flutter project.
+description: PER, ROE, 배당 비중을 조정하며 한국/미국 종목 지표를 비교·학습하는 앱.
 
 publish_to: 'none'
 

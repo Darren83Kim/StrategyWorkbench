@@ -81,7 +81,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (!mounted) {
       return;
     }
-    context.go('/dashboard');
+    // 빈 대시보드 대신 슬라이더로 순위 변화를 바로 보는 전략 탭으로 진입한다.
+    context.go('/strategy');
   }
 
   @override

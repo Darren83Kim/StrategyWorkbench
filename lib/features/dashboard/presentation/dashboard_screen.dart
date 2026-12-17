@@ -181,6 +181,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               style: const TextStyle(color: Colors.white54, fontSize: 13),
               textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => context.go('/strategy'),
+                  icon: const Icon(Icons.tune, size: 16),
+                  label: Text(_isKo(s) ? '순위에서 별표 담기' : 'Star from rankings'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/daily-question'),
+                  icon: const Icon(Icons.quiz_outlined, size: 16),
+                  label: Text(_isKo(s) ? '오늘 문제 풀기' : 'Daily question'),
+                ),
+              ],
+            ),
           ],
         ),
       ),

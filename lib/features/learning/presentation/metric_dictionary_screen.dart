@@ -2,8 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:strategy_workbench/shared/widgets/glass_container.dart';
 
-class MetricDictionaryScreen extends StatelessWidget {
+class MetricDictionaryScreen extends StatefulWidget {
   const MetricDictionaryScreen({super.key});
+
+  @override
+  State<MetricDictionaryScreen> createState() =>
+      _MetricDictionaryScreenState();
+}
+
+class _MetricDictionaryScreenState extends State<MetricDictionaryScreen> {
+  String _query = '';
 
   static const _entries = [
     _MetricDictionaryEntry(
@@ -119,7 +127,33 @@ class MetricDictionaryScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          ..._entries.map(
+          TextField(
+            onChanged: (value) => setState(() => _query = value.trim()),
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: 'PER, ROE, 배당처럼 검색',
+              hintStyle: const TextStyle(color: Colors.white38),
+              prefixIcon: const Icon(Icons.search, color: Colors.white54),
+              filled: true,
+              fillColor: const Color(0xFF1E293B),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFF334155)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFF334155)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          ..._entries
+              .where((entry) =>
+                  _query.isEmpty ||
+                  entry.title.contains(_query) ||
+                  entry.subtitle.toLowerCase().contains(_query.toLowerCase()) ||
+                  entry.summary.contains(_query))
+              .map(
             (entry) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: _MetricDictionaryCard(entry: entry),
