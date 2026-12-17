@@ -77,6 +77,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    AnalyticsService.logOnboardingComplete();
     await onboardingController.complete();
     if (!mounted) {
       return;

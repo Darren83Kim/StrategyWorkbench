@@ -39,7 +39,17 @@
 - 지표 사전 검색 필드 추가(제목/영문명/요약 필터).
 - 계산기에 "예시 숫자 넣어보기" 버튼 추가(PER 10, ROE 12.5%, 배당수익률 3% 예시).
 
+## 분석 이벤트 + 완료 후 흐름 구현 (2026-12-17 추가)
+
+- `firebase_analytics ^11.4.5`, `in_app_review ^2.0.9` 추가. `lib/core/services/analytics_service.dart` 신규.
+- 이벤트: `app_session_start`(days_since_first_launch, is_returning), `onboarding_complete`, `first_slider_interaction`(source, 기기당 1회), `daily_question_complete`(correct, streak), `watchlist_added`, `reminder_enabled`(source), `review_requested`(streak). 개인정보·종목명·메모 파라미터 없음.
+- Firebase 초기화 실패(google-services.json 없음) 시 이벤트는 조용히 무시. 디버그 빌드는 수집 끔. `--dart-define=ENABLE_ANALYTICS=false`로 끌 수 있음. Crashlytics는 기존처럼 `ENABLE_CRASHLYTICS=true`일 때만 수집.
+- 오늘의 한 문제 완료 직후 카드: 연속 일수 표시, 오답 시 지표 사전 복습 버튼, 리마인더 꺼져 있으면 켜기 제안(7일에 1회까지), 스트릭 3일/7일 달성 시 인앱 리뷰 요청(마일스톤당 1회).
+- **플레이 콘솔 데이터 보안 선언 갱신 필요**: Firebase Analytics 도입으로 앱 활동·기기 식별자 수집이 생기므로, 다음 릴리스 제출 전에 데이터 보안 양식과 개인정보처리방침을 실제 수집 항목에 맞게 갱신해야 함.
+
 ## 검증 필요
 
 - 빌드/실행 검증 안 함. 다음 빌드에서 온보딩 종료 이동, 빈 상태 버튼, 사전 검색, 계산기 예시 버튼 확인 필요.
 - 앱 표시 이름 변경(주식 지표 공부)도 같은 빌드에서 확인.
+- `flutter pub get` 후 의존성 해결, Firebase 콘솔 DebugView에서 이벤트 수신, google-services.json 존재 여부 확인 필요.
+- 완료 카드(오답 복습/리마인더 제안), 스트릭 3일 리뷰 요청 팝업, 리마인더 권한 거부 시 문구 확인 필요.

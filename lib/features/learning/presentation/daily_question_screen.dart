@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:in_app_review/in_app_review.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:strategy_workbench/core/services/analytics_service.dart';
 import 'package:strategy_workbench/core/providers/language_provider.dart';
 import 'package:strategy_workbench/core/providers/learning_streak_providers.dart';
 import 'package:strategy_workbench/core/providers/study_reminder_providers.dart';
@@ -16,8 +21,112 @@ class DailyQuestionScreen extends ConsumerStatefulWidget {
       _DailyQuestionScreenState();
 }
 
+const _reminderSuggestDayKey = 'daily_reminder_suggest_day_v1';
+const _reviewRequestedStreakKey = 'daily_review_requested_streak_v1';
+
 class _DailyQuestionScreenState extends ConsumerState<DailyQuestionScreen> {
   int? _selected;
+  bool _justAnswered = false;
+  bool _showReminderSuggest = false;
+  bool _reminderBusy = false;
+
+  Future<void> _handleAnswer({
+    required int index,
+    required DailyQuestion question,
+    required bool reminderOn,
+  }) async {
+    setState(() => _selected = index);
+    await ref
+        .read(learningStreakProvider.notifier)
+        .completeToday(questionId: question.id);
+    final streak = ref.read(learningStreakProvider).value?.streak ?? 0;
+    final correct = index == question.answerIndex;
+    AnalyticsService.logDailyQuestionComplete(
+      correct: correct,
+      streak: streak,
+    );
+
+    var showSuggest = false;
+    if (!reminderOn) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final last = prefs.getString(_reminderSuggestDayKey);
+        final lastDay = last == null ? null : DateTime.tryParse(last);
+        final now = DateTime.now();
+        // 리마인더 제안은 7일에 한 번까지만 띄운다.
+        if (lastDay == null || now.difference(lastDay).inDays >= 7) {
+          showSuggest = true;
+          await prefs.setString(_reminderSuggestDayKey, now.toIso8601String());
+        }
+      } catch (_) {
+        showSuggest = true;
+      }
+    }
+
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _justAnswered = true;
+      _showReminderSuggest = showSuggest;
+    });
+
+    // 스트릭 3일/7일 달성에만, 마일스톤당 한 번만 리뷰를 요청한다.
+    if (streak == 3 || streak == 7) {
+      unawaited(_maybeRequestReview(streak));
+    }
+  }
+
+  Future<void> _maybeRequestReview(int streak) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final requested = prefs.getInt(_reviewRequestedStreakKey) ?? 0;
+      if (requested >= streak) {
+        return;
+      }
+      final review = InAppReview.instance;
+      if (!await review.isAvailable()) {
+        return;
+      }
+      await prefs.setInt(_reviewRequestedStreakKey, streak);
+      AnalyticsService.logReviewRequested(streak: streak);
+      await review.requestReview();
+    } catch (_) {
+      // 리뷰 요청 실패는 조용히 무시한다.
+    }
+  }
+
+  Future<void> _enableReminder({required bool korean}) async {
+    setState(() => _reminderBusy = true);
+    final result =
+        await ref.read(studyReminderProvider.notifier).setEnabled(true);
+    if (!mounted) {
+      return;
+    }
+    final enabled = result == StudyReminderToggleResult.enabled;
+    if (enabled) {
+      AnalyticsService.logReminderEnabled(source: 'daily_question');
+    }
+    setState(() {
+      _reminderBusy = false;
+      if (enabled) {
+        _showReminderSuggest = false;
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          enabled
+              ? (korean
+                  ? '학습 리마인더를 켰습니다. 시간은 설정에서 바꿀 수 있어요.'
+                  : 'Study reminder is on. You can change the time in settings.')
+              : (korean
+                  ? '알림 권한이 필요해요. 설정에서 켜 주세요.'
+                  : 'Notification permission is needed. Turn it on in settings.'),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +229,11 @@ class _DailyQuestionScreenState extends ConsumerState<DailyQuestionScreen> {
                     correct: i == question.answerIndex,
                     onPressed: revealed
                         ? null
-                        : () async {
-                            setState(() => _selected = i);
-                            await ref
-                                .read(learningStreakProvider.notifier)
-                                .completeToday(questionId: question.id);
-                          },
+                        : () => _handleAnswer(
+                              index: i,
+                              question: question,
+                              reminderOn: reminderOn,
+                            ),
                   ),
                 ),
               if (revealed) ...[
@@ -206,6 +314,88 @@ class _DailyQuestionScreenState extends ConsumerState<DailyQuestionScreen> {
                     ),
                   ),
                 ),
+                if (_justAnswered) ...[
+                  const SizedBox(height: 14),
+                  GlassContainer(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            korean
+                                ? '오늘 학습 완료 · 연속 ${snapshot.streak}일'
+                                : 'Done for today · ${snapshot.streak}-day streak',
+                            style: const TextStyle(
+                              color: Color(0xFF6EE7B7),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _selected == question.answerIndex
+                                ? (korean
+                                    ? '내일 새 문제로 연속을 이어가세요.'
+                                    : 'Come back tomorrow to keep the streak going.')
+                                : (korean
+                                    ? '틀린 개념은 지표 사전에서 짧게 복습해 보세요.'
+                                    : 'Review the missed concept in the metric dictionary.'),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              height: 1.45,
+                            ),
+                          ),
+                          if (_selected != question.answerIndex) ...[
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: () =>
+                                  context.push('/metric-dictionary'),
+                              icon: const Icon(Icons.menu_book_outlined,
+                                  size: 16),
+                              label: Text(
+                                  korean ? '지표 사전에서 복습' : 'Review in dictionary'),
+                            ),
+                          ],
+                          if (_showReminderSuggest && !reminderOn) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              korean
+                                  ? '내일도 한 문제, 잊지 않게 알려드릴까요?'
+                                  : 'Want a reminder for tomorrow’s question?',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                FilledButton(
+                                  onPressed: _reminderBusy
+                                      ? null
+                                      : () => _enableReminder(korean: korean),
+                                  child: Text(
+                                      korean ? '리마인더 켜기' : 'Turn on reminder'),
+                                ),
+                                const SizedBox(width: 8),
+                                TextButton(
+                                  onPressed: _reminderBusy
+                                      ? null
+                                      : () => setState(
+                                          () => _showReminderSuggest = false),
+                                  child: Text(korean ? '나중에' : 'Later'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ],
           );

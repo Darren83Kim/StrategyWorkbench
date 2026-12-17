@@ -9,6 +9,7 @@ import 'package:strategy_workbench/core/providers/filter_providers.dart';
 import 'package:strategy_workbench/core/providers/snapshot_providers.dart';
 import 'package:strategy_workbench/core/services/alert_runtime_service.dart';
 import 'package:strategy_workbench/core/services/ad_service.dart';
+import 'package:strategy_workbench/core/services/analytics_service.dart';
 import 'package:strategy_workbench/shared/widgets/glass_container.dart';
 
 class FilterCreationScreen extends ConsumerStatefulWidget {

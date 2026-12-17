@@ -266,6 +266,7 @@ class WatchlistNotifier extends AsyncNotifier<Map<String, Set<String>>> {
       watches.remove(ticker);
     } else {
       watches.add(ticker);
+      AnalyticsService.logWatchlistAdded();
     }
     current[strategyName] = watches;
     state = AsyncData(current);

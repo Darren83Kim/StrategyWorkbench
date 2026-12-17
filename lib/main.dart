@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strategy_workbench/core/config/admob_release_guard.dart';
 import 'package:strategy_workbench/core/config/store_policy.dart';
 import 'package:strategy_workbench/core/constants/api_keys.dart';
+import 'package:strategy_workbench/core/services/analytics_service.dart';
 import 'package:strategy_workbench/core/services/crash_reporting.dart';
 import 'package:strategy_workbench/features/onboarding/onboarding_controller.dart';
 import 'package:strategy_workbench/core/network/hive_service.dart';
@@ -31,6 +32,7 @@ import 'dart:developer' as developer;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CrashReporting.install();
+  unawaited(AnalyticsService.logSessionStart());
 
   developer.log('main() started', name: 'main');
 

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
+import 'package:strategy_workbench/core/services/analytics_service.dart';
 
 /// Crashlytics stays off unless the release build passes
 /// `--dart-define=ENABLE_CRASHLYTICS=true` and `android/app/google-services.json`
@@ -35,10 +36,9 @@ class CrashReporting {
       return false;
     };
 
-    if (!crashlyticsEnabled) {
+    if (!crashlyticsEnabled && !analyticsEnabled) {
       developer.log(
-        'Crashlytics disabled. Pass --dart-define=ENABLE_CRASHLYTICS=true '
-        'and add android/app/google-services.json to enable it.',
+        'Crashlytics/Analytics disabled by dart-define.',
         name: 'CrashReporting',
       );
       return;
@@ -46,20 +46,24 @@ class CrashReporting {
 
     try {
       await Firebase.initializeApp();
-      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-        !kDebugMode,
-      );
-      _crashlyticsReady = true;
-      developer.log('Crashlytics initialized', name: 'CrashReporting');
+      if (crashlyticsEnabled) {
+        await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+          !kDebugMode,
+        );
+        _crashlyticsReady = true;
+        developer.log('Crashlytics initialized', name: 'CrashReporting');
+      }
     } catch (error, stackTrace) {
       developer.log(
-        'Crashlytics init failed. Add android/app/google-services.json '
-        'from the Firebase console before enabling ENABLE_CRASHLYTICS. $error',
+        'Firebase init failed. Add android/app/google-services.json '
+        'from the Firebase console to enable Crashlytics/Analytics. $error',
         name: 'CrashReporting',
         error: error,
         stackTrace: stackTrace,
       );
     }
+
+    await AnalyticsService.init();
   }
 
   static void logAdLoadFailure({

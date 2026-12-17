@@ -475,7 +475,12 @@ class _WeightSlider extends StatelessWidget {
             divisions: 20,
             activeColor: const Color(0xFF10B981),
             inactiveColor: const Color(0xFF334155),
-            onChanged: onChanged,
+            onChanged: (next) {
+              AnalyticsService.logFirstSliderInteraction(
+                source: 'analysis_simulator',
+              );
+              onChanged(next);
+            },
           ),
         ],
       ),
