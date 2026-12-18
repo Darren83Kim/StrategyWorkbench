@@ -42,6 +42,10 @@ dependencies:
   crypto: any
   xml: any
 
+# url_launcher_android 6.3.29+ pulls androidx libs that require AGP 8.9.1+; project uses AGP 8.7.0.
+dependency_overrides:
+  url_launcher_android: 6.3.14
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
