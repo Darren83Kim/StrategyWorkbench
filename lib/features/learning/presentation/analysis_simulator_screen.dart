@@ -9,6 +9,7 @@ import 'package:strategy_workbench/core/providers/analysis_simulator_providers.d
 import 'package:strategy_workbench/core/providers/filter_providers.dart';
 import 'package:strategy_workbench/core/providers/learning_records_providers.dart';
 import 'package:strategy_workbench/core/providers/stock_providers.dart';
+import 'package:strategy_workbench/core/services/analytics_service.dart';
 import 'package:strategy_workbench/shared/widgets/glass_container.dart';
 
 class AnalysisSimulatorScreen extends ConsumerStatefulWidget {

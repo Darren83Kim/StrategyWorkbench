@@ -245,19 +245,31 @@ class _FilterCreationScreenState extends ConsumerState<FilterCreationScreen> {
             _buildSlider(
               label: 'PER (낮을수록 유리)',
               value: _perWeight,
-              onChanged: (value) => setState(() => _perWeight = value),
+              onChanged: (value) {
+                unawaited(AnalyticsService.logFirstSliderInteraction(
+                    source: 'filter_creation'));
+                setState(() => _perWeight = value);
+              },
             ),
             const SizedBox(height: 12),
             _buildSlider(
               label: 'ROE (높을수록 유리)',
               value: _roeWeight,
-              onChanged: (value) => setState(() => _roeWeight = value),
+              onChanged: (value) {
+                unawaited(AnalyticsService.logFirstSliderInteraction(
+                    source: 'filter_creation'));
+                setState(() => _roeWeight = value);
+              },
             ),
             const SizedBox(height: 12),
             _buildSlider(
               label: '배당 수익률',
               value: _dividendWeight,
-              onChanged: (value) => setState(() => _dividendWeight = value),
+              onChanged: (value) {
+                unawaited(AnalyticsService.logFirstSliderInteraction(
+                    source: 'filter_creation'));
+                setState(() => _dividendWeight = value);
+              },
             ),
             const SizedBox(height: 12),
             Container(

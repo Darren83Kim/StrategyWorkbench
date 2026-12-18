@@ -22,9 +22,9 @@ void main() {
           builder: (context, state) => const OnboardingScreen(),
         ),
         GoRoute(
-          path: '/dashboard',
+          path: '/strategy',
           builder: (context, state) =>
-              const Scaffold(body: Text('dashboard-ready')),
+              const Scaffold(body: Text('strategy-ready')),
         ),
       ],
     );
@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
 
-    expect(find.text('dashboard-ready'), findsOneWidget);
+    expect(find.text('strategy-ready'), findsOneWidget);
     expect(onboardingController.completed, isTrue);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(onboardingCompleteKey), isTrue);

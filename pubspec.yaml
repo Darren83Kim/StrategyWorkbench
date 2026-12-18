@@ -3,7 +3,7 @@ description: PER, ROE, 배당 비중을 조정하며 한국/미국 종목 지표
 
 publish_to: 'none'
 
-version: 1.0.3+17
+version: 1.0.4+18
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

@@ -65,13 +65,19 @@ class AnalyticsService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final today = DateTime.now();
-      final todayKey = '${today.year}-${today.month}-${today.day}';
+      String two(int value) => value.toString().padLeft(2, '0');
+      final todayKey = '${today.year}-${two(today.month)}-${two(today.day)}';
       final first = prefs.getString(_firstLaunchDayKey);
       var daysSinceFirst = 0;
       if (first == null) {
         await prefs.setString(_firstLaunchDayKey, todayKey);
       } else {
-        final parsed = DateTime.tryParse(first);
+        // 구버전의 0을 채우지 않은 형식(2026-1-5)도 읽을 수 있게 직접 파싱한다.
+        final parts = first.split('-');
+        final parsed = parts.length == 3
+            ? DateTime.tryParse(
+                '${parts[0]}-${parts[1].padLeft(2, '0')}-${parts[2].padLeft(2, '0')}')
+            : DateTime.tryParse(first);
         if (parsed != null) {
           daysSinceFirst = DateTime(today.year, today.month, today.day)
               .difference(DateTime(parsed.year, parsed.month, parsed.day))

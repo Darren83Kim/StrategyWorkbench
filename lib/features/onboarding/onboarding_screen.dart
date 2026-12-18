@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers/language_provider.dart';
+import '../../core/services/analytics_service.dart';
 import 'onboarding_controller.dart';
 
 class OnboardingStep {

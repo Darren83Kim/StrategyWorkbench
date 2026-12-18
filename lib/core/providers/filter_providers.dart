@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:strategy_workbench/core/services/analytics_service.dart';
 import 'package:strategy_workbench/core/strategy/strategy_names.dart';
 
 const savedFiltersStorageKey = 'saved_filters';
